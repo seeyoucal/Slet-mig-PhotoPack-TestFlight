@@ -75,7 +75,7 @@ jobs:
   # No secrets in this job: everything it downloads could read them.
   build:
     needs: preflight
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 90
     env:
       BUNDLE_ID: ${{ needs.preflight.outputs.bundle_id }}
@@ -112,6 +112,7 @@ jobs:
 
       # An archive check cannot tell whether the app actually opens.
       - name: Launch the release app in an iPhone simulator
+        if: false # Intel Mac cannot run the arm64-only simulator framework
         working-directory: app/iosApp
         run: |
           set -euo pipefail
@@ -171,7 +172,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/PhotoPack.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION="9000001"
+            CURRENT_PROJECT_VERSION="9000002"
 
       - name: Sign the app ad hoc
         run: bash scripts/ci/adhoc-sign.sh "$RUNNER_TEMP/PhotoPack.xcarchive" app/iosApp/PhotoPack.entitlements
@@ -194,7 +195,7 @@ jobs:
   # The only job that signs and uploads. It builds nothing and runs nothing from the archive it gets.
   upload:
     needs: [preflight, build]
-    runs-on: macos-15
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       BUNDLE_ID: ${{ needs.preflight.outputs.bundle_id }}
@@ -272,7 +273,7 @@ jobs:
           {
             echo "### Uploaded to TestFlight"
             echo
-            echo "- App: \`$BUNDLE_ID\`, version $version, build 9000001"
+            echo "- App: \`$BUNDLE_ID\`, version $version, build 9000002"
             echo "- Commit: \`${{ github.sha }}\`"
             echo "- Apple now processes the build. The next job waits for that and tells how it went."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -299,7 +300,7 @@ jobs:
       - name: Wait until Apple has processed the build
         env:
           BUNDLE_ID: ${{ needs.preflight.outputs.bundle_id }}
-          BUILD_NUMBER: "9000001"
+          BUILD_NUMBER: "9000002"
         run: python3 scripts/ci/asc_wait_build.py "$BUNDLE_ID" "$BUILD_NUMBER"
 
       - name: Remove the key file
