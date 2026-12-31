@@ -171,7 +171,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/PhotoPack.xcarchive" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+            CURRENT_PROJECT_VERSION="9000001"
 
       - name: Sign the app ad hoc
         run: bash scripts/ci/adhoc-sign.sh "$RUNNER_TEMP/PhotoPack.xcarchive" app/iosApp/PhotoPack.entitlements
@@ -272,7 +272,7 @@ jobs:
           {
             echo "### Uploaded to TestFlight"
             echo
-            echo "- App: \`$BUNDLE_ID\`, version $version, build ${{ github.run_number }}"
+            echo "- App: \`$BUNDLE_ID\`, version $version, build 9000001"
             echo "- Commit: \`${{ github.sha }}\`"
             echo "- Apple now processes the build. The next job waits for that and tells how it went."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -299,7 +299,7 @@ jobs:
       - name: Wait until Apple has processed the build
         env:
           BUNDLE_ID: ${{ needs.preflight.outputs.bundle_id }}
-          BUILD_NUMBER: ${{ github.run_number }}
+          BUILD_NUMBER: "9000001"
         run: python3 scripts/ci/asc_wait_build.py "$BUNDLE_ID" "$BUILD_NUMBER"
 
       - name: Remove the key file
