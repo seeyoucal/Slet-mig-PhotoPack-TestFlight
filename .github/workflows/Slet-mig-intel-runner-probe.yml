@@ -1,0 +1,9 @@
+name: Slet mig Intel runner probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - run: uname -m
