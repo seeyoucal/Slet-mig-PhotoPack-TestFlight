@@ -75,7 +75,7 @@ jobs:
   # No secrets in this job: everything it downloads could read them.
   build:
     needs: preflight
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       BUNDLE_ID: ${{ needs.preflight.outputs.bundle_id }}
@@ -194,7 +194,7 @@ jobs:
   # The only job that signs and uploads. It builds nothing and runs nothing from the archive it gets.
   upload:
     needs: [preflight, build]
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     env:
       BUNDLE_ID: ${{ needs.preflight.outputs.bundle_id }}
